@@ -247,6 +247,7 @@ section {
 }
 .shot img {
   width: 100%;
+  max-width: 420px;
   border-radius: 11px;
   box-shadow: 0 10px 28px #0c1f1a38;
 }
@@ -422,6 +423,14 @@ footer .brand {
   }
   .btn.line:hover {
     background: #0c1f1a14;
+  }
+}
+@media (max-width: 1020px) {
+  .stage {
+    padding-right: 110px;
+  }
+  .phone {
+    width: 200px;
   }
 }
 @media (max-width: 860px) {
