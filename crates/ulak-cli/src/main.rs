@@ -19,28 +19,29 @@ enum Command {
         source: PathBuf,
         #[arg(long, conflicts_with = "device")]
         lan: bool,
-        #[arg(long)]
+        #[arg(long, allow_hyphen_values = true)]
         device: Vec<String>,
     },
     Remove {
+        #[arg(allow_hyphen_values = true)]
         share: String,
     },
     List {
         #[arg(long)]
         remote: PathBuf,
-        #[arg(long)]
+        #[arg(long, allow_hyphen_values = true)]
         share: Option<String>,
-        #[arg(long)]
+        #[arg(long, allow_hyphen_values = true)]
         entry: Option<String>,
-        #[arg(long)]
+        #[arg(long, allow_hyphen_values = true)]
         cursor: Option<String>,
     },
     Download {
         #[arg(long)]
         remote: PathBuf,
-        #[arg(long)]
+        #[arg(long, allow_hyphen_values = true)]
         share: String,
-        #[arg(long)]
+        #[arg(long, allow_hyphen_values = true)]
         entry: String,
         #[arg(long)]
         destination: PathBuf,
@@ -48,17 +49,19 @@ enum Command {
     DownloadFolder {
         #[arg(long)]
         remote: PathBuf,
-        #[arg(long)]
+        #[arg(long, allow_hyphen_values = true)]
         share: String,
-        #[arg(long)]
+        #[arg(long, allow_hyphen_values = true)]
         entry: Option<String>,
         #[arg(long)]
         destination: PathBuf,
     },
     Resume {
+        #[arg(allow_hyphen_values = true)]
         transfer: String,
     },
     Cancel {
+        #[arg(allow_hyphen_values = true)]
         transfer: String,
     },
 }
@@ -139,4 +142,69 @@ async fn main() -> Result<()> {
         anyhow::bail!("Local CLI IPC requires Windows");
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Generated identifiers are base64url, so any of them may begin with a hyphen.
+    const ID: &str = "-hAb_9";
+
+    #[test]
+    fn identifiers_may_begin_with_a_hyphen() {
+        for id in [ID, "-a", "--x", "-1"] {
+            for command in ["remove", "resume", "cancel"] {
+                let parsed = Arguments::try_parse_from(["ulak", command, id]).unwrap();
+                let (Command::Remove { share: value }
+                | Command::Resume { transfer: value }
+                | Command::Cancel { transfer: value }) = parsed.command
+                else {
+                    panic!("unexpected command");
+                };
+                assert_eq!(value, id);
+            }
+            let parsed = Arguments::try_parse_from([
+                "ulak",
+                "download",
+                "--remote",
+                "r.json",
+                "--share",
+                id,
+                "--entry",
+                id,
+                "--destination",
+                "out",
+            ])
+            .unwrap();
+            let Command::Download { share, entry, .. } = parsed.command else {
+                panic!("unexpected command");
+            };
+            assert_eq!((share.as_str(), entry.as_str()), (id, id));
+        }
+    }
+
+    #[test]
+    fn list_folder_and_device_identifiers_may_begin_with_a_hyphen() {
+        for arguments in [
+            vec!["ulak", "share", "a.txt", "--device", ID, "--device", ID],
+            vec![
+                "ulak", "list", "--remote", "r", "--share", ID, "--entry", ID, "--cursor", ID,
+            ],
+            vec![
+                "ulak",
+                "download-folder",
+                "--remote",
+                "r",
+                "--share",
+                ID,
+                "--entry",
+                ID,
+                "--destination",
+                "out",
+            ],
+        ] {
+            Arguments::try_parse_from(arguments).unwrap();
+        }
+    }
 }
