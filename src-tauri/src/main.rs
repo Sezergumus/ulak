@@ -229,7 +229,7 @@ async fn apply_network(
     validate_network(&runtime.core, &network)?;
     let name = name.trim().to_string();
     if name.is_empty() || name.len() > 128 {
-        return Err("Device name must contain 1–128 bytes".into());
+        return Err("Device name must contain 1 to 128 bytes".into());
     }
     let previous = runtime.network.lock().unwrap().clone();
     let old_name = runtime.core.read().identity.name;
@@ -660,7 +660,7 @@ fn unpair(runtime: State<Runtime>, device: String) -> CommandResult<()> {
 fn rename_device(runtime: State<Runtime>, name: String) -> CommandResult<()> {
     let name = name.trim().to_string();
     if name.is_empty() || name.len() > 128 {
-        return Err("Device name must contain 1–128 bytes".into());
+        return Err("Device name must contain 1 to 128 bytes".into());
     }
     runtime
         .core

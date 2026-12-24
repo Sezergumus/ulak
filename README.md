@@ -266,7 +266,7 @@ Once built, you can also launch or focus the existing desktop instance via `Ulak
 
 ### Validation Scope
 
-Phases 1–4 (feasibility prototypes, trusted core, sharing/downloads, and desktop/CLI integration) are implemented and backed by automated Rust, frontend, and localhost/single-workstation WebView smoke checks. **Physical second-PC and wireless multicast tests, real iOS/Android offline HTTPS certificate setup, interactive Explorer drag-and-drop copies, tray menu mouse checks, native file/folder picker interactions, separate Windows account CLI rejection, disk-exhaustion recovery, independent cryptographic review, and 50 GB sustained-memory acceptance remain open.** See [docs/phase-status.md](docs/phase-status.md) for the exact record of executed checks versus pending hardware validation.
+Phases 1 to 4 (feasibility prototypes, trusted core, sharing/downloads, and desktop/CLI integration) are implemented and backed by automated Rust, frontend, and localhost/single-workstation WebView smoke checks. **Physical second-PC and wireless multicast tests, real iOS/Android offline HTTPS certificate setup, interactive Explorer drag-and-drop copies, tray menu mouse checks, native file/folder picker interactions, separate Windows account CLI rejection, disk-exhaustion recovery, independent cryptographic review, and 50 GB sustained-memory acceptance remain open.** See [docs/phase-status.md](docs/phase-status.md) for the exact record of executed checks versus pending hardware validation.
 
 ---
 

@@ -53,7 +53,7 @@ pub fn verify(identity: &DeviceIdentity, message: &[u8], signature: &str) -> Res
 pub fn create(name: &str) -> Result<Stored> {
     ensure!(
         !name.is_empty() && name.len() <= 128,
-        "Device name must contain 1–128 bytes"
+        "Device name must contain 1 to 128 bytes"
     );
     let key = SigningKey::generate(&mut OsRng);
     let public_key = encode(&key.verifying_key().to_bytes());

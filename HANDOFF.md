@@ -74,7 +74,7 @@ Share access includes selected paired devices, scoped guest sessions, and the us
 
 ## Scope and phase status
 
-The user explicitly requested phase 4 in this continuation after the first three phases. Code for phases 1–4 is present; hardware-dependent validation remains open. Do not describe the whole application or all acceptance criteria as completed.
+The user explicitly requested phase 4 in this continuation after the first three phases. Code for phases 1 to 4 is present; hardware-dependent validation remains open. Do not describe the whole application or all acceptance criteria as completed.
 
 1. Feasibility: bundled browser HTTPS/public-CA onboarding prototype and Windows OLE virtual-file drag probe are implemented. Phone trust/onboarding and actual Explorer drops still need testing.
 2. Trusted core: Rust workspace, Tauri v2 development shell, persistent identity/local CA, authenticated pairing/revocation, signed challenge verification, mDNS candidates/advertisement, verified known-peer endpoint refresh, manual connection descriptors, and protocol negotiation are implemented.
