@@ -85,7 +85,7 @@ async function until(expression) {
 async function click(text) {
   assert.ok(
     await evaluate(
-      `(() => { const scope = document.querySelector('[role=dialog]') ?? document; const button = [...scope.querySelectorAll('button')].find(b => b.textContent.trim() === ${JSON.stringify(text)}); if (!button) return false; button.click(); return true; })()`,
+      `(() => { const scope = document.querySelector('[role=dialog]') ?? document; const button = [...scope.querySelectorAll('button')].find(b => [b.textContent.trim(), b.getAttribute('aria-label')].includes(${JSON.stringify(text)})); if (!button) return false; button.click(); return true; })()`,
     ),
     `Missing button: ${text}`,
   );

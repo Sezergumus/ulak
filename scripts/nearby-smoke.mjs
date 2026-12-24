@@ -199,10 +199,10 @@ try {
   await sender.click("Done");
   await receiver.click("Done");
   await receiver.until(
-    `[...document.querySelectorAll('main .list-row')].some(row => row.textContent.includes('Office PC') && row.querySelector('.status')?.textContent.includes('Online'))`,
+    `[...document.querySelectorAll('main .list-row')].some(row => row.textContent.includes('Office PC') && !!row.querySelector('.presence.on'))`,
   );
   await sender.until(
-    `[...document.querySelectorAll('main .list-row')].some(row => row.textContent.includes('Studio PC') && row.querySelector('.status')?.textContent.includes('Online'))`,
+    `[...document.querySelectorAll('main .list-row')].some(row => row.textContent.includes('Studio PC') && !!row.querySelector('.presence.on'))`,
   );
   const list = () =>
     receiver.invoke("local_request", {

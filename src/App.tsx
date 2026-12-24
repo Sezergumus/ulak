@@ -3,6 +3,7 @@ import { RemoteBrowser } from "./RemoteBrowser";
 import { NearbyDialog, PairingDialog } from "./NearbyDialog";
 import { CommandMenu, type MenuAction } from "./CommandMenu";
 import { Radar } from "./Radar";
+import { AudienceTag, FileIcon } from "./components/ItemVisuals";
 import {
   useCallback,
   useEffect,
@@ -18,7 +19,6 @@ import {
   ArrowDownToLine,
   ArrowRight,
   Check,
-  ChevronRight,
   File,
   Folder,
   FolderPlus,
@@ -521,6 +521,13 @@ export function App() {
     <div className="app">
       <aside className="sidebar">
         <div className="brand">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <rect width="24" height="24" rx="6" fill="#5fd0b3" />
+            <path
+              d="M6.5 5.2v8.4c0 3.2 2.2 5.2 5.5 5.2s5.5-2 5.5-5.2V5.2h-3.1v8.2c0 1.6-.9 2.6-2.4 2.6s-2.4-1-2.4-2.6V5.2Z"
+              fill="#0d1f1a"
+            />
+          </svg>
           <strong>ulak</strong>
         </div>
         <button
@@ -556,23 +563,27 @@ export function App() {
           />
         </nav>
         <div className="sidebar-bottom">
-          <Button variant="ghost" onClick={() => setModal({ kind: "network" })}>
-            <Settings2 size={16} />
-            Connection settings
-          </Button>
           <div className="self">
             <span className={`dot ${data?.serving ? "green" : ""}`} />
-            <span>
+            <span className="self-name">
               {data?.identity.name ?? "Connecting…"}
               <small>
                 {data?.serving ? "Ready to share" : "Sharing is stopped"}
               </small>
             </span>
+            <Button
+              variant="ghost"
+              aria-label="Connection settings"
+              title="Connection settings (Ctrl+,)"
+              onClick={() => setModal({ kind: "network" })}
+            >
+              <Settings2 size={16} />
+            </Button>
           </div>
           {data?.shortcut_available && (
             <div className="global-shortcut-hint">
               <kbd>Ctrl Alt U</kbd>
-              <span>Open Ulak</span>
+              <span>opens Ulak</span>
             </div>
           )}
         </div>
@@ -606,7 +617,10 @@ export function App() {
                       ? "Visible on your network"
                       : "Reachable by link only";
               const handlePillClick = () => {
-                if (stopped || (!isLocal && !onlineCount && !data.network.advertise)) {
+                if (
+                  stopped ||
+                  (!isLocal && !onlineCount && !data.network.advertise)
+                ) {
                   setModal({ kind: "network" });
                 } else if (isLocal) {
                   setModal({ kind: "connect" });
@@ -626,17 +640,16 @@ export function App() {
             })()}
           <div className="actions">
             {view === "devices" && (
-              <Button
-                variant="ghost"
-                onClick={() => setModal({ kind: "connect" })}
-              >
-                <Plus size={14} /> Connect a device
+              <Button onClick={() => setModal({ kind: "connect" })}>
+                Connect a device
               </Button>
             )}
-            <Button variant="ghost" onClick={() => run(() => pick(true))}>
-              <FolderPlus size={16} />
-              Add folder
-            </Button>
+            {view === "shares" && (
+              <Button onClick={() => run(() => pick(true))}>
+                <FolderPlus size={16} />
+                Add folder
+              </Button>
+            )}
             <Button variant="default" onClick={() => run(() => pick(false))}>
               <Plus size={17} />
               Add share
@@ -692,8 +705,8 @@ export function App() {
                   value={query}
                   onChange={(event) => setQuery(event.target.value)}
                 />
+                <kbd className="filter-shortcut">Ctrl F</kbd>
               </label>
-              <kbd className="filter-shortcut">Ctrl F</kbd>
               {view === "devices" ? (
                 <Button
                   variant="ghost"
@@ -752,46 +765,57 @@ export function App() {
                     extra={`${onlineCount} of ${peers.length} online`}
                   />
                 )}
-                {visiblePeers.map((peer) => (
-                  <button
-                    key={peer.remote.identity.id}
-                    className={`list-row ${selected === peer.remote.identity.id ? "selected" : ""} ${online.includes(peer.remote.identity.id) ? "" : "offline"}`}
-                    data-list-item
-                    aria-pressed={selected === peer.remote.identity.id}
-                    onFocus={() => choosePeer(peer)}
-                    onClick={() => choosePeer(peer)}
-                    onDoubleClick={() => run(() => openPeer(peer))}
-                    onKeyDown={(event) => {
-                      if (event.key === "Enter") {
-                        event.preventDefault();
-                        void run(() => openPeer(peer));
-                      }
-                    }}
-                  >
-                    <span
-                      className={`item-icon ${online.includes(peer.remote.identity.id) ? "warm" : ""}`}
-                    >
-                      <Monitor size={22} />
-                    </span>
-                    <span className="row-name">
-                      {peer.remote.identity.name}
-                      <small>
-                        {online.includes(peer.remote.identity.id)
-                          ? "Ready to browse"
-                          : lastSeen(peer.last_connected)}
-                      </small>
-                    </span>
-                    <span className="status">
-                      <span
-                        className={`dot ${online.includes(peer.remote.identity.id) ? "green" : ""}`}
-                      />
-                      {online.includes(peer.remote.identity.id)
-                        ? "Online"
-                        : "Offline"}
-                    </span>
-                    <ChevronRight size={15} />
-                  </button>
-                ))}
+                {visiblePeers.length > 0 && (
+                  <div className="list-group">
+                    {visiblePeers.map((peer) => (
+                      <button
+                        key={peer.remote.identity.id}
+                        className={`list-row ${selected === peer.remote.identity.id ? "selected" : ""} ${online.includes(peer.remote.identity.id) ? "" : "offline"}`}
+                        data-list-item
+                        aria-pressed={selected === peer.remote.identity.id}
+                        onFocus={() => choosePeer(peer)}
+                        onClick={() => choosePeer(peer)}
+                        onDoubleClick={() => run(() => openPeer(peer))}
+                        onKeyDown={(event) => {
+                          if (event.key === "Enter") {
+                            event.preventDefault();
+                            void run(() => openPeer(peer));
+                          }
+                        }}
+                      >
+                        <span
+                          className={`item-icon ${online.includes(peer.remote.identity.id) ? "warm" : ""}`}
+                        >
+                          <Monitor size={22} />
+                          <span
+                            className={`presence ${online.includes(peer.remote.identity.id) ? "on" : ""}`}
+                          />
+                        </span>
+                        <span className="row-name">
+                          {peer.remote.identity.name}
+                          <small>
+                            {online.includes(peer.remote.identity.id)
+                              ? "Online"
+                              : lastSeen(peer.last_connected)}
+                          </small>
+                        </span>
+                        {online.includes(peer.remote.identity.id) ? (
+                          <span
+                            className="row-action"
+                            onClick={(event) => {
+                              event.stopPropagation();
+                              void run(() => openPeer(peer));
+                            }}
+                          >
+                            Browse files <ArrowRight size={14} />
+                          </span>
+                        ) : (
+                          <span className="status">Offline</span>
+                        )}
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {peers.length > 0 && !visiblePeers.length && (
                   <p className="quiet">No saved devices match “{query}”.</p>
                 )}
@@ -801,23 +825,27 @@ export function App() {
                       label="Nearby"
                       extra="New computers you can pair"
                     />
-                    {visibleFound.map((item) => (
-                      <div className="list-row" key={item.id}>
-                        <span className="item-icon">
-                          <Wifi size={21} />
-                        </span>
-                        <span className="row-name">
-                          {item.name}
-                          <small>Ready to pair</small>
-                        </span>
-                        <Button
-                          data-list-item
-                          onClick={() => void run(() => pairNearby(item))}
-                        >
-                          Pair
-                        </Button>
+                    {visibleFound.length > 0 && (
+                      <div className="list-group">
+                        {visibleFound.map((item) => (
+                          <div className="list-row" key={item.id}>
+                            <span className="item-icon">
+                              <Monitor size={21} />
+                            </span>
+                            <span className="row-name">
+                              {item.name}
+                              <small>Not paired yet</small>
+                            </span>
+                            <Button
+                              data-list-item
+                              onClick={() => void run(() => pairNearby(item))}
+                            >
+                              Pair
+                            </Button>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
                     {!visibleFound.length && (
                       <p className="quiet">
                         {scanning
@@ -831,34 +859,30 @@ export function App() {
                 )}
                 {!!data?.shares.length && !query && (
                   <div className="recent-shares">
-                    <SectionLabel label="My shares" extra="Quick access" />
-                    {data.shares
-                      .slice(-3)
-                      .reverse()
-                      .map((item) => (
-                        <button
-                          key={item.share.id}
-                          className="list-row"
-                          data-list-item
-                          onClick={() => {
-                            navigate("shares");
-                            setSelected(item.share.id);
-                          }}
-                        >
-                          <span className="item-icon">
-                            {item.is_dir ? (
-                              <Folder size={18} />
-                            ) : (
-                              <File size={18} />
-                            )}
-                          </span>
-                          <span className="row-name">
-                            {item.share.name}
-                            <small>{audienceLabel(item.share.audience)}</small>
-                          </span>
-                          <ChevronRight size={14} />
-                        </button>
-                      ))}
+                    <SectionLabel label="Recently shared" />
+                    <div className="list-group compact">
+                      {data.shares
+                        .slice(-3)
+                        .reverse()
+                        .map((item) => (
+                          <button
+                            key={item.share.id}
+                            className="list-row"
+                            data-list-item
+                            onClick={() => {
+                              navigate("shares");
+                              setSelected(item.share.id);
+                            }}
+                          >
+                            <FileIcon
+                              name={item.share.name}
+                              dir={item.is_dir}
+                            />
+                            <span className="row-name">{item.share.name}</span>
+                            <AudienceTag audience={item.share.audience} />
+                          </button>
+                        ))}
+                    </div>
                   </div>
                 )}
                 <button
@@ -868,7 +892,7 @@ export function App() {
                   <Upload size={19} />
                   <span>
                     Drop files or folders{" "}
-                    <small>Choose who can access them next</small>
+                    <small>You choose who can access them</small>
                   </span>
                   <Plus size={17} />
                 </button>
@@ -892,37 +916,42 @@ export function App() {
                   label="Shared files and folders"
                   extra={`${data?.shares.length ?? 0} share${data?.shares.length === 1 ? "" : "s"}`}
                 />
-                {visibleShares.map((item) => (
-                  <button
-                    className={`list-row ${selected === item.share.id ? "selected" : ""}`}
-                    key={item.share.id}
-                    data-list-item
-                    aria-pressed={selected === item.share.id}
-                    onFocus={() => setSelected(item.share.id)}
-                    onClick={() => setSelected(item.share.id)}
-                  >
-                    <span className="item-icon warm">
-                      {item.is_dir ? <Folder size={22} /> : <File size={22} />}
-                    </span>
-                    <span className="row-name">
-                      {item.share.name}
-                      <small>
-                        {audienceLabel(item.share.audience)}
-                        {data?.sessions.some(
-                          (s) =>
-                            s.shares.includes(item.share.id) &&
-                            s.expires_at > Date.now() / 1000,
-                        )
-                          ? " · guest session"
-                          : ""}
-                      </small>
-                    </span>
-                    <span className={`badge ${item.available ? "" : "bad"}`}>
-                      {item.available ? "Available" : "Unavailable"}
-                    </span>
-                    <ChevronRight size={15} />
-                  </button>
-                ))}
+                {visibleShares.length > 0 && (
+                  <div className="list-group">
+                    <div className="list-head" aria-hidden="true">
+                      <span>Name</span>
+                      <span>Who can access</span>
+                    </div>
+                    {visibleShares.map((item) => (
+                      <button
+                        className={`list-row ${selected === item.share.id ? "selected" : ""}`}
+                        key={item.share.id}
+                        data-list-item
+                        aria-pressed={selected === item.share.id}
+                        onFocus={() => setSelected(item.share.id)}
+                        onClick={() => setSelected(item.share.id)}
+                      >
+                        <FileIcon name={item.share.name} dir={item.is_dir} />
+                        <span className="row-name">
+                          {item.share.name}
+                          <small className={item.available ? "" : "bad"}>
+                            {item.available
+                              ? item.share.source
+                              : "Unavailable · file or folder was moved"}
+                          </small>
+                        </span>
+                        <AudienceTag
+                          audience={item.share.audience}
+                          guest={data?.sessions.some(
+                            (s) =>
+                              s.shares.includes(item.share.id) &&
+                              s.expires_at > Date.now() / 1000,
+                          )}
+                        />
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {!data?.shares.length && (
                   <Empty
                     icon={<FolderPlus size={30} />}
@@ -945,7 +974,7 @@ export function App() {
                   <Upload size={19} />
                   <span>
                     Drop files or folders{" "}
-                    <small>Choose who can access them before sharing</small>
+                    <small>You choose who can access them</small>
                   </span>
                 </button>
               </>
@@ -963,37 +992,37 @@ export function App() {
                     ready…
                   </p>
                 )}
-                {visibleTransfers.map((item) => (
-                  <button
-                    key={item.id}
-                    className={`list-row transfer-row ${selected === item.id ? "selected" : ""}`}
-                    data-list-item
-                    aria-pressed={selected === item.id}
-                    onFocus={() => setSelected(item.id)}
-                    onClick={() => setSelected(item.id)}
-                  >
-                    <span className="item-icon">
-                      {item.state === "completed" ? (
-                        <Check size={21} />
-                      ) : (
-                        <ArrowDownToLine size={21} />
-                      )}
-                    </span>
-                    <span className="row-name">
-                      {item.file.name}
-                      <small>
-                        {item.remote.identity.name} · {size(item.written)} /{" "}
-                        {size(item.file.size)}
-                      </small>
-                      <Progress transfer={item} />
-                    </span>
-                    <span
-                      className={`badge ${item.state === "failed" || item.state === "interrupted" ? "bad" : ""}`}
-                    >
-                      {transferLabel[item.state]}
-                    </span>
-                  </button>
-                ))}
+                {visibleTransfers.length > 0 && (
+                  <div className="list-group">
+                    {visibleTransfers.map((item) => (
+                      <button
+                        key={item.id}
+                        className={`list-row transfer-row ${selected === item.id ? "selected" : ""}`}
+                        data-list-item
+                        aria-pressed={selected === item.id}
+                        onFocus={() => setSelected(item.id)}
+                        onClick={() => setSelected(item.id)}
+                      >
+                        <FileIcon name={item.file.name} />
+                        <span className="row-name">
+                          {item.file.name}
+                          <small>
+                            {item.state === "completed"
+                              ? `${size(item.file.size)} from ${item.remote.identity.name}`
+                              : `${size(item.written)} of ${size(item.file.size)} from ${item.remote.identity.name}`}
+                          </small>
+                          {item.state !== "completed" && (
+                            <Progress transfer={item} />
+                          )}
+                        </span>
+                        <span className={`state ${item.state}`}>
+                          {item.state === "completed" && <Check size={14} />}
+                          {transferLabel[item.state]}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                )}
                 {!data?.transfers.length && !preparing && (
                   <Empty
                     icon={<ArrowDownToLine size={30} />}
@@ -1074,7 +1103,9 @@ export function App() {
               ) : view === "shares" && selectedShare ? (
                 <>
                   <h2>{selectedShare.share.name}</h2>
-                  <span className="badge">
+                  <span
+                    className={`badge ${selectedShare.available ? "" : "bad"}`}
+                  >
                     {selectedShare.available
                       ? "Available"
                       : "File or folder unavailable"}
@@ -1307,7 +1338,7 @@ function Nav({
     >
       {icon}
       <span>{label}</span>
-      <small>{count}</small>
+      {count > 0 && <small>{count}</small>}
     </button>
   );
 }
@@ -1450,40 +1481,27 @@ function TransferDock({
       : 0;
     const left = remaining(current);
     return (
-      <footer className="transfer-dock card">
-        <span className="dock-file">
-          <File size={18} />
+      <footer className="transfer-dock live">
+        <Progress transfer={current} />
+        <FileIcon name={current.file.name} />
+        <span className="dock-body">
+          <b>{current.file.name}</b>
+          <small>
+            {transferLabel[current.state]} from {current.remote.identity.name}
+          </small>
         </span>
-        <div className="dock-body">
-          <div className="dock-title">
-            <span>
-              <small>
-                {transferLabel[current.state]} from{" "}
-                {current.remote.identity.name}
-              </small>
-              <b>{current.file.name}</b>
-            </span>
-            {current.state === "transferring" &&
-              current.bytes_per_second > 0 && (
-                <span className="dock-speed">
-                  {size(current.bytes_per_second)}/s
-                </span>
-              )}
-          </div>
-          <Progress transfer={current} />
-          <div className="dock-meta">
-            <span>
-              <em>{percent}%</em> · {size(current.written)} of{" "}
-              {size(current.file.size)}
-              {left ? ` · ${left}` : ""}
-            </span>
-            {tasks.length > 1 && (
-              <button className="dock-more" onClick={onOpen}>
-                +{tasks.length - 1} more
-              </button>
-            )}
-          </div>
-        </div>
+        <span className="dock-meta">
+          <em>{percent}%</em>
+          {current.state === "transferring" && current.bytes_per_second > 0 && (
+            <span>{size(current.bytes_per_second)}/s</span>
+          )}
+          {left && <span>{left}</span>}
+        </span>
+        {tasks.length > 1 && (
+          <button className="dock-more" onClick={onOpen}>
+            +{tasks.length - 1} more
+          </button>
+        )}
         <Button variant="ghost" onClick={() => onCancel(current.id)}>
           Cancel
         </Button>

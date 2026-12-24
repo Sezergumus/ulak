@@ -4,10 +4,9 @@ import {
   ArrowLeft,
   ArrowRight,
   ChevronRight,
-  File,
-  Folder,
   LoaderCircle,
 } from "lucide-react";
+import { FileIcon } from "./components/ItemVisuals";
 import { Button } from "./components/ui/button";
 import { ErrorNotice } from "./components/ErrorNotice";
 import { command, request } from "./store";
@@ -168,6 +167,7 @@ export function RemoteBrowser({
           <span className="muted">{selection.length} selected (max 4)</span>
           <Button
             disabled={!selection.length || loading}
+            variant="default"
             onClick={() => run(() => download())}
           >
             <ArrowDownToLine size={14} />
@@ -238,71 +238,70 @@ export function RemoteBrowser({
         />
       ) : (
         <>
-          {!!visibleItems.length && (
-            <div className="file-columns" aria-hidden="true">
-              <span>Name</span>
-              <span>Size / type</span>
-            </div>
-          )}
-          {visibleItems.map((item) => (
-            <div className="list-row" key={item.id}>
-              {location.share && !item.is_dir ? (
-                <input
-                  type="checkbox"
-                  aria-label={`Select ${item.name}`}
-                  checked={selection.includes(item.id)}
-                  disabled={
-                    selection.length >= 4 && !selection.includes(item.id)
-                  }
-                  onChange={(event) => toggle(item.id, event.target.checked)}
-                />
-              ) : (
-                <span className="checkbox-spacer" />
-              )}
-              <span className="item-icon warm">
-                {item.is_dir ? <Folder size={20} /> : <File size={20} />}
-              </span>
-              <button
-                className="row-name row-link"
-                data-list-item
-                disabled={item.available === false}
-                onClick={() => {
-                  if (!location.share || item.is_dir)
-                    setLocations((current) => [
-                      ...current,
-                      {
-                        name: item.name,
-                        share: location.share ?? item.id,
-                        entry: location.share ? item.id : null,
-                        cursor: null,
-                      },
-                    ]);
-                  else void run(() => download(item));
-                }}
-              >
-                {item.name}
-              </button>
-              <span className="file-meta">
-                {item.available === false
-                  ? "Unavailable"
-                  : item.is_dir
-                    ? "Folder"
-                    : item.size !== undefined
-                      ? size(item.size)
-                      : "File"}
-              </span>
-              {location.share && (
-                <Button
-                  variant="ghost"
-                  aria-label={`Download ${item.name}`}
-                  onClick={() => run(() => download(item))}
+          <div className={visibleItems.length ? "list-group" : ""}>
+            {!!visibleItems.length && (
+              <div className="file-columns" aria-hidden="true">
+                <span>Name</span>
+                <span>Size / type</span>
+              </div>
+            )}
+            {visibleItems.map((item) => (
+              <div className="list-row" key={item.id}>
+                {location.share && !item.is_dir ? (
+                  <input
+                    type="checkbox"
+                    aria-label={`Select ${item.name}`}
+                    checked={selection.includes(item.id)}
+                    disabled={
+                      selection.length >= 4 && !selection.includes(item.id)
+                    }
+                    onChange={(event) => toggle(item.id, event.target.checked)}
+                  />
+                ) : (
+                  <span className="checkbox-spacer" />
+                )}
+                <FileIcon name={item.name} dir={item.is_dir} />
+                <button
+                  className="row-name row-link"
+                  data-list-item
+                  disabled={item.available === false}
+                  onClick={() => {
+                    if (!location.share || item.is_dir)
+                      setLocations((current) => [
+                        ...current,
+                        {
+                          name: item.name,
+                          share: location.share ?? item.id,
+                          entry: location.share ? item.id : null,
+                          cursor: null,
+                        },
+                      ]);
+                    else void run(() => download(item));
+                  }}
                 >
-                  <ArrowDownToLine size={16} />
-                </Button>
-              )}
-              <ChevronRight size={14} />
-            </div>
-          ))}
+                  {item.name}
+                </button>
+                <span className="file-meta">
+                  {item.available === false
+                    ? "Unavailable"
+                    : item.is_dir
+                      ? "Folder"
+                      : item.size !== undefined
+                        ? size(item.size)
+                        : "File"}
+                </span>
+                {location.share && (
+                  <Button
+                    variant="ghost"
+                    aria-label={`Download ${item.name}`}
+                    onClick={() => run(() => download(item))}
+                  >
+                    <ArrowDownToLine size={16} />
+                  </Button>
+                )}
+              </div>
+            ))}
+          </div>
           {!visibleItems.length && (
             <p className="quiet">
               {query
