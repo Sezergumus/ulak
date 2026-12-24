@@ -75,8 +75,8 @@ textarea {
 input[type="checkbox"],
 input[type="radio"] {
   accent-color: var(--accent);
-  width: 15px;
-  height: 15px;
+  width: 18px;
+  height: 18px;
   margin: 0;
   flex-shrink: 0;
 }
@@ -806,7 +806,11 @@ main {
   display: flex;
   justify-content: flex-end;
   gap: 7px;
-  margin-top: 18px;
+  margin: 18px -24px -24px;
+  padding: 14px 24px 24px;
+  position: sticky;
+  bottom: -24px;
+  background: var(--raised);
 }
 .invite-actions {
   display: flex;
@@ -1037,12 +1041,14 @@ main {
   outline: none;
 }
 .command-escape {
+  min-width: 26px;
+  min-height: 24px;
   padding: 0;
   background: none;
   color: #8f959f;
 }
 .command-escape kbd {
-  font-size: 10px;
+  font-size: 11px;
 }
 .command-menu [cmdk-list] {
   padding: 7px;
@@ -1723,6 +1729,7 @@ main {
   color: var(--text);
 }
 .dock-more {
+  min-height: 24px;
   background: none;
   padding: 0;
   font-size: 12.5px;
