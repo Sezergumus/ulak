@@ -4,7 +4,7 @@ members = ["crates/ulak-core", "crates/ulak-agent", "crates/ulak-drag-probe", "c
 default-members = ["crates/ulak-core", "crates/ulak-agent", "crates/ulak-drag-probe"]
 
 [workspace.package]
-version = "0.1.0"
+version = "0.2.0"
 edition = "2024"
 license = "MIT"
 
